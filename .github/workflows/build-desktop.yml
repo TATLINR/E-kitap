@@ -1,4 +1,4 @@
-name: Build Windows Desktop App (.exe)
+name: Build Desktop Apps (Windows & Linux)
 
 on:
   push:
@@ -9,6 +9,54 @@ permissions:
   contents: write
 
 jobs:
+  build-linux:
+    name: Linux (.AppImage & .deb) Derleme
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları kur
+        run: npm install
+
+      - name: Linux AppImage ve deb paketlerini derle
+        run: npx electron-builder --linux --publish never
+
+      - name: Linux çıktısını Actions Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raf-E-Kitap-Linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+
+      - name: Linux paketlerini GitHub Release v1.0.0 içine ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Raf E-Kitap v1.0.0 (Windows & Linux Masaüstü)
+          body: |
+            **Raf — Kişisel E-Kitaplık ve Çevrimdışı Okuyucu (Windows & Linux Masaüstü)**
+
+            - 3D izometrik ahşap kitaplık arayüzü ve Atatürk portreli *Nutuk* dâhil 7 hazır Türkçe kitap
+            - Çevrimdışı **EPUB, PDF ve TXT** kitap yükleme (PDF 1. sayfa otomatik kapak)
+            - 6 çevrimdışı fon müziği atmosferi + uyku zamanlayıcısı
+            - 5 okuma modu (Gündüz, Sepya, Orman, Gece, AMOLED)
+
+            **Windows:** `Raf.E-Kitap.Setup.1.0.0.exe` (kurulum) veya `Raf.E-Kitap.1.0.0.exe` (kurulumsuz taşınabilir)
+            **Linux:** `Raf-E-Kitap-1.0.0.AppImage` (tüm dağıtımlar) veya `Raf-E-Kitap-1.0.0.deb` (Ubuntu / Debian / Pardus / Mint)
+          files: |
+            dist/*.AppImage
+            dist/*.deb
+          make_latest: true
+
   build-windows:
     name: Windows (.exe) Derleme
     runs-on: windows-latest
@@ -35,19 +83,10 @@ jobs:
           path: dist/*.exe
           if-no-files-found: error
 
-      - name: GitHub Release (İndirilebilir .exe) yayınla
+      - name: Windows paketlerini GitHub Release v1.0.0 içine ekle
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          name: Raf E-Kitap v1.0.0 (Windows Masaüstü)
-          body: |
-            **Raf — Kişisel E-Kitaplık ve Çevrimdışı Okuyucu (Windows Masaüstü)**
-
-            - 3D izometrik ahşap kitaplık arayüzü ve Atatürk portreli *Nutuk* dâhil 7 hazır Türkçe kitap
-            - Çevrimdışı **EPUB, PDF ve TXT** kitap yükleme (PDF 1. sayfa otomatik kapak)
-            - 6 çevrimdışı fon müziği atmosferi + uyku zamanlayıcısı
-            - 5 okuma modu (Gündüz, Sepya, Orman, Gece, AMOLED)
-
-            **Kurulum:** Aşağıdaki `Setup` dosyasını indirip kurabilir veya taşınabilir (`portable`) `.exe` dosyasını doğrudan çalıştırabilirsin.
+          name: Raf E-Kitap v1.0.0 (Windows & Linux Masaüstü)
           files: dist/*.exe
           make_latest: true

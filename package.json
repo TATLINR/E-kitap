@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Ahşap 3D kitaplık arayüzlü, çevrimdışı okuma, fon müziği, 5 okuma modu ve EPUB/PDF/TXT destekli masaüstü ve mobil e-kitap uygulaması.",
   "main": "desktop/main.js",
-  "author": "TATLINR",
+  "author": "TATLINR <tatlinr@users.noreply.github.com>",
+  "homepage": "https://github.com/TATLINR/E-kitap",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -78,7 +79,25 @@
     },
     "linux": {
       "category": "Office",
-      "target": ["AppImage", "deb"],
+      "synopsis": "Ahşap 3D kitaplık ve çevrimdışı e-kitap okuyucu",
+      "maintainer": "TATLINR <tatlinr@users.noreply.github.com>",
+      "artifactName": "Raf-E-Kitap-${version}.${ext}",
+      "desktop": {
+        "Name": "Raf E-Kitap",
+        "GenericName": "E-Kitap Okuyucu",
+        "Comment": "Çevrimdışı EPUB, PDF ve TXT kitap okuyucu",
+        "Categories": "Office;Viewer;"
+      },
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
       "icon": "assets/icons/icon-512.png"
     }
   }
