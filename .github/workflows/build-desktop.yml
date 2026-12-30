@@ -26,7 +26,7 @@ jobs:
         run: npm install
 
       - name: Windows kurulum ve taşınabilir (.exe) paketlerini derle
-        run: npm run build:win
+        run: npx electron-builder --win --publish never
 
       - name: Windows .exe çıktısını Actions Artifact olarak yükle
         uses: actions/upload-artifact@v4
