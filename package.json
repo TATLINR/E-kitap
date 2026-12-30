@@ -1,0 +1,85 @@
+{
+  "name": "raf-ekitap",
+  "productName": "Raf E-Kitap",
+  "version": "1.0.0",
+  "description": "Ahşap 3D kitaplık arayüzlü, çevrimdışı okuma, fon müziği, 5 okuma modu ve EPUB/PDF/TXT destekli masaüstü ve mobil e-kitap uygulaması.",
+  "main": "desktop/main.js",
+  "author": "TATLINR",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "web": "python3 -m http.server 8080",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder -mwl"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tatlinr.rafekitap",
+    "productName": "Raf E-Kitap",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "manifest.json",
+      "sw.js",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "desktop/**/*"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "epub",
+        "name": "EPUB E-Kitap",
+        "role": "Viewer"
+      },
+      {
+        "ext": "pdf",
+        "name": "PDF Belgesi",
+        "role": "Viewer"
+      },
+      {
+        "ext": "txt",
+        "name": "Metin Dosyası",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Raf E-Kitap"
+    },
+    "mac": {
+      "category": "public.app-category.books",
+      "target": ["dmg", "zip"],
+      "icon": "assets/icons/icon-512.png"
+    },
+    "linux": {
+      "category": "Office",
+      "target": ["AppImage", "deb"],
+      "icon": "assets/icons/icon-512.png"
+    }
+  }
+}

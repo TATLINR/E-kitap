@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Raf — Kişisel E-Kitaplık ve Çevrimdışı Okuyucu</title>
+  <meta name="description" content="Ahşap kitaplık arayüzü, gerçek çevrimdışı okuma, fon müziği atmosferleri ve 5 farklı okuma modu ile mobil e-kitap uygulaması." />
+  <meta name="theme-color" content="#3B2416" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Raf" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
+
+  <!-- Editorial Turkish-friendly typography (cached offline by Service Worker) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-app-view="library">
+  <!-- Night Light Warmth & Screen Dimmer Overlays -->
+  <div id="warmth-overlay" class="screen-filter warmth-overlay" aria-hidden="true"></div>
+  <div id="dimmer-overlay" class="screen-filter dimmer-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== DESKTOP SIDEBAR (>= 920px) ==================== -->
+    <aside id="desktop-sidebar" class="desktop-sidebar" aria-label="Masaüstü Gezinme">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M12 2v7l2.5-2L17 9V2"/>
+          </svg>
+        </span>
+        <div>
+          <strong class="sidebar-title">Raf</strong>
+          <span class="sidebar-subtitle">Masaüstü & Çevrimdışı</span>
+        </div>
+      </div>
+
+      <button id="btn-import-sidebar" class="sidebar-import-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Kitap Ekle</span>
+        <kbd>Ctrl+O</kbd>
+      </button>
+
+      <nav class="sidebar-nav" aria-label="Masaüstü Menü">
+        <button class="sidebar-nav-item active" data-nav="library" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Kitaplık</span>
+        </button>
+        <button class="sidebar-nav-item" data-nav="reader" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>Okuyucu</span>
+        </button>
+        <button class="sidebar-nav-item" data-nav="music" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span>Fon Müziği</span>
+          <span id="sidebar-music-dot" class="sidebar-playing-dot" hidden></span>
+        </button>
+        <button class="sidebar-nav-item" data-nav="offline" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Çevrimdışı & Ayarlar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-sidebar-audio" class="sidebar-audio-pill" type="button">
+          <span class="sidebar-audio-icon" id="sidebar-audio-icon" aria-hidden="true">▶</span>
+          <span class="sidebar-audio-text">
+            <strong id="sidebar-audio-name">Yağmurlu Akşam</strong>
+            <small id="sidebar-audio-state">Fon müziği kapalı</small>
+          </span>
+        </button>
+        <div class="sidebar-shortcuts" aria-label="Klavye Kısayolları">
+          <span><kbd>←</kbd><kbd>→</kbd> Sayfa</span>
+          <span><kbd>F</kbd> Odak</span>
+          <span><kbd>M</kbd> Müzik</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== VIEW 1: KİTAPLIK (BOOKSHELF) ==================== -->
+    <section id="view-library" class="app-view active" aria-label="Kitaplık">
+      <header class="library-header">
+        <div class="header-top">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                <path d="M12 2v7l2.5-2L17 9V2"/>
+              </svg>
+            </span>
+            <div>
+              <h1 class="brand-title">Raf</h1>
+              <p class="brand-subtitle">Kişisel E-Kitaplığın</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="btn-network-status" class="status-chip" type="button" title="Çevrimdışı Durum">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="network-status-text">Çevrimdışı Hazır</span>
+            </button>
+            <button id="btn-import-top" class="icon-btn primary-icon-btn" type="button" aria-label="Kitap Ekle (EPUB / PDF / TXT)" title="Kitap Ekle (EPUB / PDF / TXT)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & View Switch -->
+        <div class="library-controls">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="library-search" type="search" placeholder="Kitap veya yazar ara..." autocomplete="off" aria-label="Kitap veya yazar ara" />
+          </div>
+          <button id="btn-toggle-layout" class="icon-btn subtle-btn" type="button" aria-label="Görünüm Değiştir" title="Raf / Liste Görünümü">
+            <svg id="layout-icon-shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <line x1="3" y1="20" x2="21" y2="20"/>
+              <rect x="5" y="3" width="3.5" height="7" rx="0.8"/>
+              <rect x="10.2" y="4" width="3.5" height="6" rx="0.8"/>
+              <rect x="15.5" y="3" width="3.5" height="7" rx="0.8"/>
+              <rect x="5" y="13" width="3.5" height="7" rx="0.8"/>
+              <rect x="10.2" y="14" width="3.5" height="6" rx="0.8"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Category / Filter Tabs -->
+        <div class="filter-strip" role="tablist" aria-label="Kitaplık Filtreleri">
+          <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true" type="button">Tümü</button>
+          <button class="filter-pill" data-filter="reading" role="tab" aria-selected="false" type="button">Okuduklarım</button>
+          <button class="filter-pill" data-filter="offline" role="tab" aria-selected="false" type="button">Çevrimdışı</button>
+          <button class="filter-pill" data-filter="favorites" role="tab" aria-selected="false" type="button">Favoriler</button>
+        </div>
+      </header>
+
+      <main class="library-main">
+        <!-- Continue Reading Hero Card -->
+        <div id="continue-reading-slot" class="continue-slot"></div>
+
+        <!-- Wooden Bookshelf Container -->
+        <div id="bookshelf-container" class="bookshelf-wrapper" aria-live="polite"></div>
+
+        <!-- Quick Import Footer Card -->
+        <div class="import-banner">
+          <div class="import-banner-text">
+            <strong>Kendi Kitabını Rafa Ekle</strong>
+            <span>Cihazındaki <code>.epub</code>, <code>.pdf</code> veya <code>.txt</code> dosyalarını ekle, internet olmadan her yerde oku.</span>
+          </div>
+          <button id="btn-import-banner" class="btn-secondary" type="button">Dosya Seç</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 2: OKUYUCU (READER) ==================== -->
+    <section id="view-reader" class="app-view reader-view" data-theme="sepia" data-font="literata" data-margin="normal" data-style="scroll" aria-label="Kitap Okuyucu">
+      <!-- Top Chrome -->
+      <header id="reader-topbar" class="reader-topbar">
+        <button id="btn-reader-back" class="reader-icon-btn" type="button" aria-label="Kitaplığa Dön">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <div class="reader-header-meta">
+          <span id="reader-book-title" class="reader-title-small">Kitap Adı</span>
+          <span id="reader-chapter-subtitle" class="reader-chapter-small">Bölüm I</span>
+        </div>
+
+        <div class="reader-top-actions">
+          <button id="btn-reader-music" class="reader-icon-btn music-indicator-btn" type="button" aria-label="Fon Müziği" title="Fon Müziği">
+            <span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+          <button id="btn-reader-bookmark" class="reader-icon-btn" type="button" aria-label="Yer İmi Ekle" title="Yer İmi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+          <button id="btn-reader-toc" class="reader-icon-btn" type="button" aria-label="İçindekiler ve Yer İmleri" title="İçindekiler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"/>
+              <line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/>
+              <line x1="3" y1="12" x2="3.01" y2="12"/>
+              <line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </button>
+          <button id="btn-reader-settings" class="reader-icon-btn aa-btn" type="button" aria-label="Okuma Modları ve Yazı Ayarları" title="Okuma Modları">
+            Aa
+          </button>
+        </div>
+      </header>
+
+      <!-- Reading Viewport -->
+      <div id="reader-viewport" class="reader-viewport">
+        <!-- Scroll Mode Canvas -->
+        <article id="reader-scroll-content" class="reader-article"></article>
+
+        <!-- Paginated Mode Canvas -->
+        <div id="reader-page-stage" class="reader-page-stage" hidden>
+          <div id="reader-page-card" class="reader-page-card">
+            <article id="reader-page-content" class="reader-article page-article"></article>
+          </div>
+          <div class="page-tap-zones" aria-hidden="true">
+            <button id="tap-prev-page" class="tap-zone left" type="button" aria-label="Önceki Sayfa"></button>
+            <button id="tap-toggle-chrome" class="tap-zone center" type="button" aria-label="Odak Modu"></button>
+            <button id="tap-next-page" class="tap-zone right" type="button" aria-label="Sonraki Sayfa"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Always-Visible Micro Progress Line (even in focus mode) -->
+      <div class="reader-micro-progress" aria-hidden="true">
+        <div id="reader-micro-fill" class="reader-micro-fill"></div>
+      </div>
+
+      <!-- Bottom Chrome -->
+      <footer id="reader-bottombar" class="reader-bottombar">
+        <div class="reader-progress-row">
+          <button id="btn-prev-unit" class="reader-nav-pill" type="button" aria-label="Önceki">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="reader-slider-wrap">
+            <input id="reader-progress-slider" type="range" min="0" max="100" value="0" aria-label="Okuma İlerlemesi" />
+            <div class="reader-stats-line">
+              <span id="reader-position-label">Bölüm 1 / 3</span>
+              <span id="reader-eta-label">~3 dk kaldı</span>
+              <span id="reader-percent-label">%0</span>
+            </div>
+          </div>
+          <button id="btn-next-unit" class="reader-nav-pill" type="button" aria-label="Sonraki">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Mini Music Bar Inside Reader -->
+        <div id="reader-mini-music" class="reader-mini-music">
+          <button id="btn-mini-play" class="mini-play-btn" type="button" aria-label="Fon Müziğini Başlat / Durdur">
+            <svg id="mini-play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <button id="btn-mini-open-music" class="mini-track-info" type="button">
+            <span id="mini-track-name">Yağmurlu Akşam</span>
+            <span id="mini-track-state">Fon müziği kapalı · Değiştirmek için dokun</span>
+          </button>
+          <div class="mini-quick-themes" aria-label="Hızlı Tema Seçimi">
+            <button class="swatch-dot" data-quick-theme="day" title="Gündüz" aria-label="Gündüz Modu" type="button"></button>
+            <button class="swatch-dot" data-quick-theme="sepia" title="Sepya" aria-label="Sepya Modu" type="button"></button>
+            <button class="swatch-dot" data-quick-theme="night" title="Gece" aria-label="Gece Modu" type="button"></button>
+            <button class="swatch-dot" data-quick-theme="amoled" title="AMOLED" aria-label="AMOLED Siyah Mod" type="button"></button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 3: FON MÜZİĞİ (AMBIENT STUDIO) ==================== -->
+    <section id="view-music" class="app-view" aria-label="Fon Müziği">
+      <header class="subpage-header">
+        <div>
+          <h2 class="subpage-title">Fon Müziği</h2>
+          <p class="subpage-subtitle">Okuma ritmine eşlik eden çevrimdışı ortam sesleri</p>
+        </div>
+        <span class="offline-pill-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Çevrimdışı Sentez
+        </span>
+      </header>
+
+      <main class="subpage-main">
+        <!-- Now Playing Atmospheric Card -->
+        <div id="music-hero-card" class="music-hero-card">
+          <div class="music-hero-top">
+            <div class="music-wave-ring" id="music-wave-ring">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+            <div class="music-hero-info">
+              <span id="music-hero-mood" class="music-mood-tag">Odaklanma</span>
+              <h3 id="music-hero-title">Yağmurlu Akşam</h3>
+              <p id="music-hero-desc">Pencereye vuran ılık yağmur ve uzak gök gürültüsü</p>
+            </div>
+            <button id="btn-music-master-play" class="master-play-btn" type="button" aria-label="Oynat veya Duraklat">
+              <svg id="master-play-svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+          </div>
+
+          <div class="volume-control-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <input id="music-volume-slider" type="range" min="0" max="100" value="45" aria-label="Ses Seviyesi" />
+            <span id="music-volume-label">%45</span>
+          </div>
+        </div>
+
+        <!-- Preset Grid -->
+        <div class="section-heading">
+          <h3>Atmosfer Seç</h3>
+          <span>Kitap okurken arka planda çalmaya devam eder</span>
+        </div>
+        <div id="sound-presets-grid" class="sound-presets-grid"></div>
+
+        <!-- Sleep Timer -->
+        <div class="timer-card">
+          <div class="timer-card-head">
+            <div>
+              <h3>Uyku Zamanlayıcısı</h3>
+              <p id="sleep-timer-status">Zamanlayıcı kapalı</p>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </div>
+          <div class="timer-chips" role="group" aria-label="Uyku Zamanlayıcısı Süresi">
+            <button class="timer-chip active" data-minutes="0" type="button">Kapalı</button>
+            <button class="timer-chip" data-minutes="15" type="button">15 dk</button>
+            <button class="timer-chip" data-minutes="30" type="button">30 dk</button>
+            <button class="timer-chip" data-minutes="45" type="button">45 dk</button>
+            <button class="timer-chip" data-minutes="60" type="button">60 dk</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 4: ÇEVRİMDIŞI & AYARLAR ==================== -->
+    <section id="view-offline" class="app-view" aria-label="Çevrimdışı Depolama ve Ayarlar">
+      <header class="subpage-header">
+        <div>
+          <h2 class="subpage-title">Çevrimdışı & Kütüphane</h2>
+          <p class="subpage-subtitle">Cihaz belleği, PWA kurulumu ve okuma tercihleri</p>
+        </div>
+      </header>
+
+      <main class="subpage-main">
+        <!-- Offline Status Summary -->
+        <div class="offline-hero-card">
+          <div class="offline-hero-row">
+            <div class="offline-badge-circle" id="offline-icon-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="offline-connection-title">Çevrimdışı Kullanıma Hazır</h3>
+              <p id="offline-connection-desc">Tüm uygulama dosyaları ve kitapların IndexedDB üzerinde saklanıyor. Uçak modunda bile kesintisiz okuyabilirsin.</p>
+            </div>
+          </div>
+
+          <div class="storage-metrics">
+            <div class="metric-item">
+              <span class="metric-value" id="stat-total-books">6</span>
+              <span class="metric-label">Toplam Kitap</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value" id="stat-offline-books">6</span>
+              <span class="metric-label">Çevrimdışı Hazır</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value" id="stat-storage-size">0 KB</span>
+              <span class="metric-label">Cihaz Alanı</span>
+            </div>
+          </div>
+
+          <div class="offline-actions-row">
+            <button id="btn-import-offline" class="btn-primary" type="button">+ EPUB / PDF / TXT Kitap Ekle</button>
+            <button id="btn-install-pwa" class="btn-secondary" type="button" hidden>Ana Ekrana Kur</button>
+          </div>
+        </div>
+
+        <!-- Default Reading Theme Quick Picker -->
+        <div class="settings-card">
+          <h3>Varsayılan Okuma Modu</h3>
+          <p class="settings-card-sub">Kitap açtığında kullanılacak okuma atmosferi</p>
+          <div id="offline-theme-picker" class="theme-cards-row"></div>
+        </div>
+
+        <!-- Offline Book List -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <div>
+              <h3>Cihazdaki Kitaplar</h3>
+              <p class="settings-card-sub">Çevrimdışı erişimi yönet veya dışa aktarılanları temizle</p>
+            </div>
+            <button id="btn-restore-samples" class="text-action-btn" type="button">Örnekleri Geri Yükle</button>
+          </div>
+          <div id="offline-books-list" class="offline-books-list"></div>
+        </div>
+
+        <!-- PWA Tip -->
+        <div class="pwa-tip-card">
+          <strong>Telefona Uygulama Gibi Kurulum</strong>
+          <p>Android Chrome’da menüden <em>“Ana ekrana ekle”</em>, iOS Safari’de Paylaş menüsünden <em>“Ana Ekrana Ekle”</em> seçeneğini kullanarak Raf’ı tam ekran, internetsiz bir mobil uygulama olarak kullanabilirsin.</p>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Ana Menü">
+      <button class="nav-item active" data-nav="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <span>Kitaplık</span>
+      </button>
+      <button class="nav-item" data-nav="reader" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <span>Okuyucu</span>
+      </button>
+      <button class="nav-item" data-nav="music" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+        </svg>
+        <span>Fon Müziği</span>
+        <span id="nav-music-dot" class="nav-playing-dot" hidden></span>
+      </button>
+      <button class="nav-item" data-nav="offline" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Çevrimdışı</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
+
+  <!-- Reader Settings & Reading Modes Bottom Sheet -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+  <aside id="reader-settings-sheet" class="bottom-sheet" aria-label="Okuma Modları ve Görünüm Ayarları" hidden>
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>Okuma Modları & Tipografi</h3>
+      <button class="sheet-close-btn" data-close-sheets type="button" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- 5 Reading Modes -->
+      <div class="sheet-group">
+        <label class="sheet-label">Okuma Modu</label>
+        <div id="reader-theme-grid" class="theme-cards-row"></div>
+      </div>
+
+      <!-- Page vs Scroll Style -->
+      <div class="sheet-group">
+        <label class="sheet-label">Okuma Biçimi</label>
+        <div class="segmented-control" id="reading-style-control">
+          <button type="button" class="seg-btn" data-style-value="scroll">Dikey Akış</button>
+          <button type="button" class="seg-btn" data-style-value="page">Sayfa Çevirme</button>
+        </div>
+      </div>
+
+      <!-- Font Family -->
+      <div class="sheet-group">
+        <label class="sheet-label">Yazı Tipi</label>
+        <div class="font-grid" id="font-family-grid">
+          <button type="button" class="font-pill" data-font-value="literata" style="font-family: 'Literata', serif;">Literata</button>
+          <button type="button" class="font-pill" data-font-value="lora" style="font-family: 'Lora', serif;">Lora</button>
+          <button type="button" class="font-pill" data-font-value="sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Modern Sans</button>
+          <button type="button" class="font-pill" data-font-value="hyper" style="font-family: 'Atkinson Hyperlegible', sans-serif;">Kolay Okuma</button>
+        </div>
+      </div>
+
+      <!-- Font Size & Line Height -->
+      <div class="sheet-group two-col-controls">
+        <div>
+          <label class="sheet-label">Yazı Boyutu <span id="val-font-size">18px</span></label>
+          <div class="stepper-row">
+            <button id="btn-font-dec" type="button" class="stepper-btn">A−</button>
+            <button id="btn-font-inc" type="button" class="stepper-btn">A+</button>
+          </div>
+        </div>
+        <div>
+          <label class="sheet-label">Satır Aralığı <span id="val-line-height">1.75</span></label>
+          <div class="stepper-row">
+            <button id="btn-lh-dec" type="button" class="stepper-btn">Dar</button>
+            <button id="btn-lh-inc" type="button" class="stepper-btn">Geniş</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Margin -->
+      <div class="sheet-group">
+        <label class="sheet-label">Kenar Boşluğu</label>
+        <div class="segmented-control" id="margin-control">
+          <button type="button" class="seg-btn" data-margin-value="narrow">Dar</button>
+          <button type="button" class="seg-btn" data-margin-value="normal">Normal</button>
+          <button type="button" class="seg-btn" data-margin-value="wide">Geniş</button>
+        </div>
+      </div>
+
+      <!-- Eye Comfort Filters -->
+      <div class="sheet-group">
+        <div class="slider-label-row">
+          <label class="sheet-label" for="slider-warmth">Gece Işığı (Mavi Işık Filtresi)</label>
+          <span id="val-warmth">%12</span>
+        </div>
+        <input id="slider-warmth" type="range" min="0" max="45" value="12" />
+      </div>
+
+      <div class="sheet-group">
+        <div class="slider-label-row">
+          <label class="sheet-label" for="slider-dimmer">Ekran Karartma</label>
+          <span id="val-dimmer">%0</span>
+        </div>
+        <input id="slider-dimmer" type="range" min="0" max="45" value="0" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOC, Bookmarks & Notes Drawer Sheet -->
+  <aside id="reader-toc-sheet" class="bottom-sheet tall-sheet" aria-label="İçindekiler ve Yer İmleri" hidden>
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="segmented-control compact-seg" id="toc-tabs">
+        <button type="button" class="seg-btn active" data-toc-tab="chapters">İçindekiler</button>
+        <button type="button" class="seg-btn" data-toc-tab="bookmarks">Yer İmleri</button>
+        <button type="button" class="seg-btn" data-toc-tab="notes">Notlar</button>
+      </div>
+      <button class="sheet-close-btn" data-close-sheets type="button" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="toc-panel-chapters" class="toc-panel active"></div>
+      <div id="toc-panel-bookmarks" class="toc-panel" hidden></div>
+      <div id="toc-panel-notes" class="toc-panel" hidden>
+        <form id="note-form" class="note-form">
+          <textarea id="note-input" rows="2" placeholder="Bu bölüm hakkında bir not veya alıntı kaydet..."></textarea>
+          <button type="submit" class="btn-primary small-btn">Notu Kaydet</button>
+        </form>
+        <div id="notes-list" class="notes-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Book Detail Sheet -->
+  <aside id="book-detail-sheet" class="bottom-sheet" aria-label="Kitap Detayları" hidden>
+    <div class="sheet-handle"></div>
+    <div id="book-detail-body" class="sheet-body"></div>
+  </aside>
+
+  <!-- Hidden File Input for EPUB/PDF/TXT Import -->
+  <input id="file-import-input" type="file" accept=".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain" multiple hidden />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

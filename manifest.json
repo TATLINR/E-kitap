@@ -1,0 +1,21 @@
+{
+  "name": "Raf — Kişisel E-Kitaplık",
+  "short_name": "Raf",
+  "description": "Ahşap kitaplık arayüzlü, çevrimdışı okuma, fon müziği ve okuma modlarına sahip mobil e-kitap uygulaması.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#2A1B12",
+  "theme_color": "#3B2416",
+  "categories": ["books", "education", "entertainment"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

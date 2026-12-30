@@ -1,0 +1,53 @@
+name: Build Windows Desktop App (.exe)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows (.exe) Derleme
+    runs-on: windows-latest
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları kur
+        run: npm install
+
+      - name: Windows kurulum ve taşınabilir (.exe) paketlerini derle
+        run: npm run build:win
+
+      - name: Windows .exe çıktısını Actions Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raf-E-Kitap-Windows-EXE
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: GitHub Release (İndirilebilir .exe) yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Raf E-Kitap v1.0.0 (Windows Masaüstü)
+          body: |
+            **Raf — Kişisel E-Kitaplık ve Çevrimdışı Okuyucu (Windows Masaüstü)**
+
+            - 3D izometrik ahşap kitaplık arayüzü ve Atatürk portreli *Nutuk* dâhil 7 hazır Türkçe kitap
+            - Çevrimdışı **EPUB, PDF ve TXT** kitap yükleme (PDF 1. sayfa otomatik kapak)
+            - 6 çevrimdışı fon müziği atmosferi + uyku zamanlayıcısı
+            - 5 okuma modu (Gündüz, Sepya, Orman, Gece, AMOLED)
+
+            **Kurulum:** Aşağıdaki `Setup` dosyasını indirip kurabilir veya taşınabilir (`portable`) `.exe` dosyasını doğrudan çalıştırabilirsin.
+          files: dist/*.exe
+          make_latest: true
