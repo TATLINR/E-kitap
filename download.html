@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raf E-Kitap İndir — Windows, Mobil PWA & Çevrimdışı Okuyucu</title>
+  <meta name="description" content="Raf E-Kitap v1.0.0 indirme sayfası. 3D izometrik ahşap kitaplık, çevrimdışı EPUB/PDF/TXT okuma, fon müziği ve 5 okuma modu ile Windows ve mobil cihazlar için hemen indir." />
+  <meta name="theme-color" content="#2B1B12" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-paper: #F6F0E4;
+      --bg-paper-deep: #ECE2D0;
+      --surface: #FFFDF8;
+      --surface-warm: #FAF5EA;
+      --walnut-900: #1F120A;
+      --walnut-800: #2D1B10;
+      --walnut-700: #422918;
+      --walnut-600: #5E3A22;
+      --ink-1: #1E1610;
+      --ink-2: #59493D;
+      --ink-3: #847161;
+      --accent: #9E3B2B;
+      --accent-hover: #832D1F;
+      --gold: #C79A43;
+      --gold-soft: rgba(199, 154, 67, 0.16);
+      --forest: #2D6A4F;
+      --forest-soft: rgba(45, 106, 79, 0.12);
+      --border: rgba(74, 48, 28, 0.14);
+      --shadow-soft: 0 12px 32px rgba(34, 19, 9, 0.08), 0 2px 6px rgba(34, 19, 9, 0.05);
+      --shadow-hero: 0 24px 56px rgba(24, 12, 5, 0.24);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-1);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==================== TOP NAVBAR ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 240, 228, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #4E2F1B, #25150C);
+      color: #E7C883;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(37, 21, 12, 0.24);
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-cta {
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFDF8 !important;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 46px 22px 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 18px 24px;
+        gap: 32px;
+      }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 3.65rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--ink-1);
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 1.02rem;
+      color: var(--ink-2);
+      max-width: 52ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-download-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 22px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #A93E2D, #842C1E);
+      color: #FFFDF8;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 12px 26px rgba(132, 44, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-download-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(132, 44, 30, 0.36);
+    }
+
+    .btn-download-primary small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.86;
+    }
+
+    .btn-download-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink-1);
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .btn-download-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .btn-download-secondary small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .hero-meta-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--forest);
+    }
+
+    /* ==================== 3D BOOKSHELF SHOWCASE MOCKUP ==================== */
+    .showcase-window {
+      border-radius: 22px;
+      background: linear-gradient(180deg, #F5EFE3 0%, #E7DCC8 100%);
+      border: 1px solid rgba(74, 48, 28, 0.2);
+      box-shadow: var(--shadow-hero);
+      overflow: hidden;
+    }
+
+    .window-chrome {
+      padding: 11px 16px;
+      background: linear-gradient(180deg, #331F12, #25150C);
+      color: #EFE4D2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .window-dots i:nth-child(1) { background: #D96B59; }
+    .window-dots i:nth-child(2) { background: #E3B353; }
+    .window-dots i:nth-child(3) { background: #62A67C; }
+
+    .showcase-body {
+      padding: 22px 20px 26px;
+    }
+
+    .showcase-shelf-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .showcase-shelf-title strong {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--ink-1);
+    }
+
+    .showcase-shelf-title span {
+      font-size: 0.74rem;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+
+    .showcase-books {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 12px 10px 4px 16px;
+      align-items: end;
+    }
+
+    @media (max-width: 520px) {
+      .showcase-books {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .showcase-books .mini-book-wrap:nth-child(4) {
+        display: none;
+      }
+    }
+
+    .mini-book-wrap {
+      --book-depth: 15px;
+      perspective: 760px;
+      position: relative;
+    }
+
+    .mini-book-3d {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      transform-style: preserve-3d;
+      transform-origin: center bottom;
+      transform: rotateY(26deg) rotateX(-8deg) rotateZ(-4deg);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mini-book-wrap:hover .mini-book-3d {
+      transform: rotateY(6deg) rotateX(-2deg) rotateZ(0deg) translateY(-8px) scale(1.04);
+    }
+
+    .mini-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(-1 * var(--book-depth));
+      width: var(--book-depth);
+      transform-origin: right center;
+      transform: translateZ(calc(var(--book-depth) / 2)) rotateY(-90deg);
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(255, 232, 195, 0.14) 28%, rgba(0, 0, 0, 0.3)), var(--spine-color);
+      border-radius: 3px 0 0 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 2px;
+    }
+
+    .mini-spine::before,
+    .mini-spine::after {
+      content: '';
+      height: 2px;
+      background: linear-gradient(90deg, rgba(229, 195, 122, 0.4), #F5DFA9, rgba(229, 195, 122, 0.4));
+    }
+
+    .mini-pages {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 100%;
+      height: calc(var(--book-depth) - 2px);
+      transform-origin: bottom center;
+      transform: translateZ(calc(var(--book-depth) / 2 - 1px)) rotateX(90deg);
+      background: repeating-linear-gradient(180deg, #F7F0DE 0px, #F7F0DE 2px, #DCD0B7 2px, #DCD0B7 3.5px);
+    }
+
+    .mini-cover {
+      position: absolute;
+      inset: 0;
+      border-radius: 2px 7px 7px 2px;
+      overflow: hidden;
+      transform: translateZ(calc(var(--book-depth) / 2));
+      box-shadow: 6px 10px 16px rgba(24, 12, 5, 0.36);
+      background: #3A271B;
+    }
+
+    .mini-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-cover-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 7px 7px;
+      background: linear-gradient(180deg, transparent, rgba(16, 9, 4, 0.92));
+      color: #FFF8EC;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .showcase-plank {
+      height: 22px;
+      margin-top: -5px;
+      border-radius: 5px 5px 8px 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 224, 185, 0.25) 0%, transparent 24%, rgba(0, 0, 0, 0.16) 100%),
+        linear-gradient(180deg, #7A5236 0%, #5A3720 40%, #3C2212 100%);
+      box-shadow: 0 12px 18px -4px rgba(29, 15, 6, 0.42), inset 0 2px 0 rgba(238, 198, 152, 0.28);
+    }
+
+    .showcase-audio-strip {
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #331F12, #22140B);
+      color: #FAF2E5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+    }
+
+    .showcase-audio-strip strong {
+      color: #E8C77F;
+    }
+
+    /* ==================== SECTION BASE ==================== */
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 22px;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.4vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 0.94rem;
+    }
+
+    /* ==================== DOWNLOAD CARDS ==================== */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dl-card {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dl-card.featured {
+      background: linear-gradient(160deg, #352013 0%, #22130A 100%);
+      color: #FBF5EA;
+      border-color: rgba(229, 195, 122, 0.25);
+      box-shadow: 0 18px 36px rgba(34, 19, 10, 0.22);
+    }
+
+    .dl-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dl-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--gold-soft);
+      color: var(--walnut-700);
+      display: grid;
+      place-items: center;
+    }
+
+    .dl-card.featured .dl-icon {
+      background: rgba(229, 195, 122, 0.16);
+      color: #E8C77F;
+    }
+
+    .dl-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(74, 48, 28, 0.08);
+      color: var(--ink-2);
+    }
+
+    .dl-card.featured .dl-badge {
+      background: rgba(229, 195, 122, 0.2);
+      color: #F5DDA5;
+    }
+
+    .dl-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      line-height: 1.12;
+    }
+
+    .dl-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+      flex: 1;
+    }
+
+    .dl-card.featured p {
+      color: rgba(251, 245, 234, 0.76);
+    }
+
+    .dl-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-3);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dl-card.featured .dl-specs {
+      color: rgba(251, 245, 234, 0.68);
+      border-top-color: rgba(255, 232, 196, 0.12);
+    }
+
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--ink-1);
+      color: #FFFDF8;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .dl-btn:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .dl-card.featured .dl-btn {
+      background: #E5C37A;
+      color: #21140B;
+    }
+
+    .dl-card.featured .dl-btn:hover {
+      background: #F1D392;
+    }
+
+    /* ==================== FEATURES ==================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feat-item {
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .feat-num {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feat-item h3 {
+      margin: 0 0 5px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .feat-item p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+    }
+
+    /* ==================== INSTALL GUIDE & SMARTSCREEN NOTE ==================== */
+    .guide-box {
+      padding: 24px 26px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    @media (max-width: 760px) {
+      .guide-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guide-step strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+      color: var(--ink-1);
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-2);
+    }
+
+    .smartscreen-note {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(199, 154, 67, 0.34);
+      font-size: 0.84rem;
+      color: var(--ink-1);
+    }
+
+    .code-line {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(31, 18, 10, 0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+
+    /* ==================== FOOTER ==================== */
+    .footer {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding: 24px 22px 44px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--ink-3);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M12 2v7l2.5-2L17 9V2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Raf</span>
+          <span class="brand-tag">Kişisel E-Kitaplık · v1.0.0</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sayfa Menüsü">
+        <a href="#indir">İndirme Seçenekleri</a>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#kurulum">Kurulum</a>
+        <a class="nav-cta" href="https://github.com/TATLINR/E-kitap/releases/download/v1.0.0/Raf.E-Kitap.Setup.1.0.0.exe">Windows İçin İndir</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="hero-eyebrow">Sürüm 1.0.0 · Masaüstü & Mobil</p>
+        <h1>Kendi ahşap kitaplığın, her yerde çevrimdışı.</h1>
+        <p class="hero-lead">
+          Raf; 3D izometrik kitaplık rafları, çevrimdışı <strong>EPUB, PDF ve TXT</strong> desteği, 6 atmosferli fon müziği ve 5 farklı okuma moduyla bilgisayar ve telefonun için tasarlanmış dingin bir e-kitap okuyucudur.
+        </p>
+
+        <div class="hero-actions">
+          <a id="hero-btn-setup" class="btn-download-primary" href="https://github.com/TATLINR/E-kitap/releases/download/v1.0.0/Raf.E-Kitap.Setup.1.0.0.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>
+              Windows Kurulum İndir (.exe)
+              <small>Raf.E-Kitap.Setup.1.0.0.exe · 78.7 MB · 64-bit</small>
+            </span>
+          </a>
+
+          <a id="hero-btn-portable" class="btn-download-secondary" href="https://github.com/TATLINR/E-kitap/releases/download/v1.0.0/Raf.E-Kitap.1.0.0.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>
+              Kurulumsuz Taşınabilir (.exe)
+              <small>Direkt çift tıkla aç · 78.5 MB</small>
+            </span>
+          </a>
+        </div>
+
+        <div class="hero-meta-row">
+          <span><i class="dot-ok"></i> %100 Çevrimdışı Çalışır</span>
+          <span>Ücretsiz & Reklamsız</span>
+          <span>EPUB · PDF · TXT</span>
+        </div>
+      </div>
+
+      <!-- 3D ISOMETRIC BOOKSHELF PREVIEW -->
+      <div class="showcase-window" aria-label="Raf 3D Kitaplık Önizlemesi">
+        <div class="window-chrome">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Raf — Kişisel E-Kitaplık</span>
+          <span>Çevrimdışı Hazır</span>
+        </div>
+        <div class="showcase-body">
+          <div class="showcase-shelf-title">
+            <strong>Öne Çıkan Raf</strong>
+            <span>7 hazır Türkçe eser</span>
+          </div>
+
+          <div class="showcase-books">
+            <div class="mini-book-wrap" style="--spine-color:#8B1E24;">
+              <div class="mini-book-3d">
+                <div class="mini-spine"></div>
+                <div class="mini-pages"></div>
+                <div class="mini-cover">
+                  <img src="./assets/covers/nutuk.jpg" alt="Nutuk — Mustafa Kemal Atatürk" />
+                  <div class="mini-cover-cap">Nutuk</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-book-wrap" style="--spine-color:#9E3B2B;">
+              <div class="mini-book-3d">
+                <div class="mini-spine"></div>
+                <div class="mini-pages"></div>
+                <div class="mini-cover">
+                  <img src="./assets/covers/omer-seyfettin.jpg" alt="Anadolu Seçme Öyküler" />
+                  <div class="mini-cover-cap">Anadolu Öyküler</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-book-wrap" style="--spine-color:#243C5A;">
+              <div class="mini-book-3d">
+                <div class="mini-spine"></div>
+                <div class="mini-pages"></div>
+                <div class="mini-cover">
+                  <img src="./assets/covers/beyaz-geceler.jpg" alt="Beyaz Geceler" />
+                  <div class="mini-cover-cap">Beyaz Geceler</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-book-wrap" style="--spine-color:#7A2323;">
+              <div class="mini-book-3d">
+                <div class="mini-spine"></div>
+                <div class="mini-pages"></div>
+                <div class="mini-cover">
+                  <img src="./assets/covers/dede-korkut.jpg" alt="Dede Korkut Hikâyeleri" />
+                  <div class="mini-cover-cap">Dede Korkut</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-plank" aria-hidden="true"></div>
+
+          <div class="showcase-audio-strip">
+            <span><strong>Fon Müziği:</strong> Yağmurlu Akşam · Lo-Fi Piyano · Şömine</span>
+            <span>5 Okuma Modu</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD OPTIONS -->
+    <section id="indir" class="section">
+      <div class="section-head">
+        <h2>Platformunu Seç ve İndir</h2>
+        <p>Windows için tek tıkla indirilebilir kurulum veya taşınabilir sürüm; telefonlar ve diğer işletim sistemleri için PWA ve kaynak kod seçenekleri.</p>
+      </div>
+
+      <div class="download-grid">
+        <!-- Card 1: Windows Installer -->
+        <article class="dl-card featured">
+          <div class="dl-card-top">
+            <span class="dl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </span>
+            <span class="dl-badge">Önerilen · Windows</span>
+          </div>
+          <h3>Windows Kurulum Sihirbazı</h3>
+          <p>Masaüstü ve Başlat menüsü kısayolu oluşturur, bilgisayarındaki <code>.epub</code>, <code>.pdf</code> ve <code>.txt</code> dosyalarını çift tıklamayla Raf içinde açar.</p>
+          <div class="dl-specs">
+            <span>v1.0.0</span>
+            <span>78.7 MB</span>
+            <span>Windows 10 / 11 (64-bit)</span>
+          </div>
+          <a id="card-btn-setup" class="dl-btn" href="https://github.com/TATLINR/E-kitap/releases/download/v1.0.0/Raf.E-Kitap.Setup.1.0.0.exe">
+            Setup .exe İndir
+          </a>
+        </article>
+
+        <!-- Card 2: Windows Portable -->
+        <article class="dl-card">
+          <div class="dl-card-top">
+            <span class="dl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                <polyline points="13 2 13 9 20 9"/>
+              </svg>
+            </span>
+            <span class="dl-badge">Kurulumsuz</span>
+          </div>
+          <h3>Windows Taşınabilir (.exe)</h3>
+          <p>Hiçbir kurulum adımı gerektirmez. USB bellekte veya masaüstünde tek dosya olarak taşıyıp çift tıkladığın anda kullanabilirsin.</p>
+          <div class="dl-specs">
+            <span>v1.0.0</span>
+            <span>78.5 MB</span>
+            <span>Tek Dosya · Portable</span>
+          </div>
+          <a id="card-btn-portable" class="dl-btn" href="https://github.com/TATLINR/E-kitap/releases/download/v1.0.0/Raf.E-Kitap.1.0.0.exe">
+            Taşınabilir .exe İndir
+          </a>
+        </article>
+
+        <!-- Card 3: Mobile PWA / Web / macOS & Linux -->
+        <article class="dl-card">
+          <div class="dl-card-top">
+            <span class="dl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </span>
+            <span class="dl-badge">Android · iOS · Web</span>
+          </div>
+          <h3>Mobil & Web Uygulaması (PWA)</h3>
+          <p>Tarayıcıda anında açılır; telefonunda <em>“Ana Ekrana Ekle”</em> seçeneğiyle çevrimdışı çalışan mobil uygulama olarak kurulur. macOS ve Linux paketleri de kaynak koddan tek komutla üretilir.</p>
+          <div class="dl-specs">
+            <span>Çevrimdışı PWA</span>
+            <span>Service Worker</span>
+            <span>IndexedDB</span>
+          </div>
+          <a id="card-btn-web" class="dl-btn" href="./index.html">
+            Web Uygulamasını Aç →
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- KEY FEATURES -->
+    <section id="ozellikler" class="section">
+      <div class="section-head">
+        <h2>Okuma Keyfine Odaklanan Özellikler</h2>
+        <p>Göz yormayan tipografi, gerçek çevrimdışı depolama ve atmosferik ses motoru tek çatı altında.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feat-item">
+          <span class="feat-num">01</span>
+          <div>
+            <h3>3D İzometrik Ahşap Kitaplık</h3>
+            <p>Kalın cilt sırtı, altın şeritler ve sayfa katmanlarıyla kitapların ahşap raflarda yaşar. Atatürk portreli <em>Nutuk</em> dâhil 7 Türkçe eser hazır gelir.</p>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <span class="feat-num">02</span>
+          <div>
+            <h3>Çevrimdışı EPUB, PDF ve TXT</h3>
+            <p>Cihazındaki kitapları sürükle-bırak ya da <code>Ctrl+O</code> ile ekle. PDF dosyalarının 1. sayfası otomatik kitap kapağına dönüştürülür ve tüm metin cihazda saklanır.</p>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <span class="feat-num">03</span>
+          <div>
+            <h3>6 Atmosferli Fon Müziği & Uyku Zamanlayıcısı</h3>
+            <p>Yağmurlu Akşam, Lo-Fi Piyano, Şömine Başında, Deniz Kıyısı, Kütüphane Sessizliği ve Gece Ormanı internet olmadan gerçek zamanlı sentezlenir.</p>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <span class="feat-num">04</span>
+          <div>
+            <h3>5 Okuma Modu & Sayfa Çevirme</h3>
+            <p>Gündüz, Sepya, Orman, Gece ve AMOLED temaları; Dikey Akış veya Sayfa Çevirme modu, mavi ışık filtresi, yer imleri ve kişisel notlar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION GUIDE -->
+    <section id="kurulum" class="section">
+      <div class="section-head">
+        <h2>Hızlı Kurulum Rehberi</h2>
+        <p>Bir dakika içinde okumaya başla.</p>
+      </div>
+
+      <div class="guide-box">
+        <div class="guide-step">
+          <strong>1. İndir</strong>
+          <p>Yukarıdan <em>Windows Kurulum (.exe)</em> veya kurulumsuz <em>Taşınabilir (.exe)</em> dosyasını indir. Tüm sürümlere <a href="https://github.com/TATLINR/E-kitap/releases/tag/v1.0.0" style="color:var(--accent); font-weight:600;">GitHub Releases</a> sayfasından da ulaşabilirsin.</p>
+        </div>
+        <div class="guide-step">
+          <strong>2. Aç ve Kitaplarını Ekle</strong>
+          <p>Uygulamayı açtığında 7 hazır Türkçe kitap seni karşılar. Sol üstteki <em>+ Kitap Ekle</em> düğmesi veya <code>Ctrl+O</code> ile kendi PDF, EPUB ve TXT dosyalarını hemen rafa ekleyebilirsin.</p>
+        </div>
+        <div class="guide-step">
+          <strong>3. macOS / Linux Derleme</strong>
+          <p>macOS (<code>.dmg</code>) veya Linux (<code>.AppImage</code>) için depoyu indirip şu komutu çalıştırabilirsin:<br /><span class="code-line">npm install &amp;&amp; npm run build:mac</span></p>
+        </div>
+      </div>
+
+      <div class="smartscreen-note">
+        <strong>Windows SmartScreen İpucu:</strong> Uygulama açık kaynaklı ve kişisel derleme olduğu için Windows ilk açılışta <em>“Windows bilgisayarınızı korudu”</em> uyarısı gösterebilir. Bu ekranda <strong>“Ek bilgi” → “Yine de çalıştır”</strong> seçeneğine tıklayarak güvenle açabilirsin.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>Raf E-Kitap</strong> · v1.0.0 · Çevrimdışı Masaüstü & Mobil Okuyucu</span>
+    <div class="footer-links">
+      <a href="https://github.com/TATLINR/E-kitap/releases/tag/v1.0.0">GitHub Releases (v1.0.0)</a>
+      <a href="https://github.com/TATLINR/E-kitap">Kaynak Kod</a>
+      <a href="./index.html">Web Sürümü</a>
+    </div>
+  </footer>
+</body>
+</html>
