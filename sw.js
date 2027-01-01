@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raf-ekitap-v8';
+const CACHE_NAME = 'raf-ekitap-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,21 +52,34 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Cache-first for same-origin app shell & covers
   if (url.origin === self.location.origin) {
+    const isCodeOrDoc =
+      request.mode === 'navigate' ||
+      url.pathname.endsWith('.html') ||
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('.css') ||
+      url.pathname.endsWith('/');
+
+    // Network-first for HTML/JS/CSS so online updates arrive immediately; offline falls back to cache
+    if (isCodeOrDoc) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return response;
+          })
+          .catch(() => caches.match(request).then((c) => c || caches.match('./index.html')))
+      );
+      return;
+    }
+
+    // Cache-first for covers, vendor PDF.js, and full-text book JSONs
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) {
-          // Update cache silently in background
-          fetch(request)
-            .then((response) => {
-              if (response && response.ok) {
-                caches.open(CACHE_NAME).then((cache) => cache.put(request, response));
-              }
-            })
-            .catch(() => {});
-          return cached;
-        }
+        if (cached) return cached;
         return fetch(request).then((response) => {
           if (response && response.ok) {
             const clone = response.clone();

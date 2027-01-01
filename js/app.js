@@ -626,7 +626,10 @@ function openBookDetailSheet(bookId) {
         ${book.favorite ? '★ Favorilerden Çıkar' : '☆ Favorilere Ekle'}
       </button>
       <button type="button" class="btn-secondary" id="detail-btn-offline">
-        ${book.offlineSaved ? '✓ Çevrimdışı Kayıtlı' : '↓ Çevrimdışı Kaydet'}
+        ${book.offlineSaved && (!book.chaptersUrl || book.chaptersLoaded) ? '✓ Kitaplıkta İndirili' : '↓ Kitaplığa İndir'}
+      </button>
+      <button type="button" class="btn-secondary" id="detail-btn-export" style="grid-column:1/-1;">
+        ${book.id === 'book-nutuk' ? '↓ Nutuk Tam Metni Cihaza İndir (.epub)' : '↓ Kitabı Cihaza İndir (.txt)'}
       </button>
       ${!book.isBuiltin ? `<button type="button" class="btn-secondary" id="detail-btn-delete" style="grid-column:1/-1; color: var(--accent);">Kitabı Raftan Kaldır</button>` : ''}
     </div>
@@ -646,11 +649,50 @@ function openBookDetailSheet(bookId) {
   });
 
   $('detail-btn-offline').addEventListener('click', async () => {
-    book.offlineSaved = !book.offlineSaved;
-    await saveBook(book);
-    showToast(book.offlineSaved ? 'Çevrimdışı okuma için cihazda sabitlendi.' : 'Çevrimdışı işareti kaldırıldı.');
+    if (book.chaptersUrl && !book.chaptersLoaded) {
+      showToast(`"${book.title}" tam metni kitaplığa indiriliyor...`);
+      await ensureBookContent(book);
+      book.offlineSaved = true;
+      await saveBook(book);
+      showToast(`"${book.title}" (${getChapterCount(book)} bölüm) kitaplığa indirildi!`);
+    } else {
+      book.offlineSaved = !book.offlineSaved;
+      await saveBook(book);
+      showToast(book.offlineSaved ? 'Çevrimdışı okuma için kitaplıkta sabitlendi.' : 'Çevrimdışı işareti kaldırıldı.');
+    }
     openBookDetailSheet(book.id);
     renderLibrary();
+  });
+
+  $('detail-btn-export').addEventListener('click', async () => {
+    if (book.id === 'book-nutuk') {
+      const a = document.createElement('a');
+      a.href = './assets/downloads/Nutuk-Mustafa-Kemal-Ataturk-Tam-Metin.epub';
+      a.download = 'Nutuk-Mustafa-Kemal-Ataturk-Tam-Metin.epub';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Nutuk tam metin (.epub) indiriliyor...');
+      return;
+    }
+    await ensureBookContent(book);
+    const lines = [book.title.toUpperCase(), book.author || '', '========================================', ''];
+    for (const ch of book.chapters || []) {
+      lines.push('', `=== ${ch.title} ===`, '');
+      for (const p of ch.paragraphs || []) {
+        lines.push(p, '');
+      }
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${book.title.replace(/[^\wçğıöşüÇĞİÖŞÜ\s-]/g, '').trim().replace(/\s+/g, '-')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`"${book.title}" metin dosyası olarak indirildi.`);
   });
 
   const delBtn = $('detail-btn-delete');
@@ -1457,12 +1499,36 @@ function bindEvents() {
     });
   });
 
-  // Offline Restore Samples & PWA Install
-  $('btn-restore-samples').addEventListener('click', async () => {
-    state.books = await resetBuiltinBooks(INITIAL_BOOKS);
+  // Offline Download All Full Texts & Restore Samples
+  const downloadAllFullBooks = async (forceReload = false) => {
+    const targets = state.books.filter((b) => b.chaptersUrl);
+    if (!targets.length) return;
+    let done = 0;
+    for (const book of targets) {
+      done += 1;
+      showToast(`Kitaplığa indiriliyor (${done}/${targets.length}): ${book.title}...`);
+      if (forceReload) {
+        book.chaptersLoaded = false;
+      }
+      try {
+        await ensureBookContent(book);
+        book.offlineSaved = true;
+        await saveBook(book);
+      } catch (_) {}
+    }
     renderOfflineView();
     renderLibrary();
-    showToast('Hazır örnek kitaplar geri yüklendi.');
+    showToast(`Tüm ${targets.length} kitabın tam metni kitaplığa çevrimdışı indirildi!`);
+  };
+
+  const downloadAllBtn = $('btn-download-all-offline');
+  if (downloadAllBtn) {
+    downloadAllBtn.addEventListener('click', () => downloadAllFullBooks(true));
+  }
+
+  $('btn-restore-samples').addEventListener('click', async () => {
+    state.books = await resetBuiltinBooks(INITIAL_BOOKS);
+    await downloadAllFullBooks(true);
   });
 
   els.btnInstallPwa.addEventListener('click', async () => {
@@ -1565,7 +1631,15 @@ function bindEvents() {
 async function init() {
   // Register Service Worker for true offline PWA support (skip inside Electron raf://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }
 
   state.settings = await getSettings();
