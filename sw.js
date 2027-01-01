@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raf-ekitap-v7';
+const CACHE_NAME = 'raf-ekitap-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -18,7 +18,14 @@ const APP_SHELL = [
   './assets/covers/dede-korkut.jpg',
   './assets/covers/donusum.jpg',
   './assets/covers/mesnevi.jpg',
-  './assets/covers/gokyuzu.jpg'
+  './assets/covers/gokyuzu.jpg',
+  './assets/books/book-nutuk.json',
+  './assets/books/book-anadolu-oykuleri.json',
+  './assets/books/book-beyaz-geceler.json',
+  './assets/books/book-dede-korkut.json',
+  './assets/books/book-donusum.json',
+  './assets/books/book-mesnevi.json',
+  './assets/books/book-gokyuzu-notlari.json'
 ];
 
 self.addEventListener('install', (event) => {

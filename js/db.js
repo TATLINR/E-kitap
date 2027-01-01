@@ -82,15 +82,32 @@ export async function deleteBook(id) {
 
 export async function seedBooksIfEmpty(initialBooks) {
   const existing = await getAllBooks();
-  const existingIds = new Set(existing.map((b) => b.id));
-  let addedAny = false;
+  const existingMap = new Map(existing.map((b) => [b.id, b]));
+  let changed = false;
+
   for (const book of initialBooks) {
-    if (!existingIds.has(book.id)) {
+    const prev = existingMap.get(book.id);
+    if (!prev) {
       await saveBook(book);
-      addedAny = true;
+      changed = true;
+    } else if (prev.isBuiltin && (prev.contentVersion || 1) < (book.contentVersion || 1)) {
+      // Kullanıcı favori, yer imi ve notlarını koruyarak tam metin sürümüne yükselt
+      const upgraded = {
+        ...book,
+        favorite: prev.favorite,
+        offlineSaved: prev.offlineSaved,
+        lastOpenedAt: prev.lastOpenedAt || book.lastOpenedAt,
+        bookmarks: prev.bookmarks || [],
+        notes: prev.notes || [],
+        progress: { chapterIndex: 0, scrollRatio: 0, pageIndex: 0, percent: 0 },
+        chaptersLoaded: false,
+        chapters: []
+      };
+      await saveBook(upgraded);
+      changed = true;
     }
   }
-  return addedAny ? getAllBooks() : existing;
+  return changed ? getAllBooks() : existing;
 }
 
 export async function getSettings() {

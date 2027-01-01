@@ -1312,6 +1312,18 @@ body[data-app-view="reader"] .bottom-nav {
   margin-bottom: 6px;
 }
 
+.reader-section-subhead {
+  font-family: var(--font-display);
+  font-size: 1.26em;
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: left;
+  color: var(--reader-accent);
+  margin: 1.6em 0 0.7em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--reader-border);
+}
+
 .reader-article p {
   margin: 0 0 1.05em;
   text-indent: 1.25em;

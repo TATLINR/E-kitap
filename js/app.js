@@ -178,15 +178,86 @@ function formatTimer(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function getChapterCount(book) {
+  if (!book) return 0;
+  return (book.chapters && book.chapters.length) || book.chapterCount || 0;
+}
+
 function estimateReadingMinutes(book, fromChapterIndex = 0) {
-  if (!book || !book.chapters) return 1;
-  let words = 0;
-  for (let i = fromChapterIndex; i < book.chapters.length; i++) {
-    for (const p of book.chapters[i].paragraphs) {
-      words += p.split(/\s+/).length;
+  if (!book) return 1;
+  if (book.chapters && book.chapters.length > 0) {
+    let words = 0;
+    for (let i = fromChapterIndex; i < book.chapters.length; i++) {
+      for (const p of book.chapters[i].paragraphs) {
+        words += p.split(/\s+/).length;
+      }
+    }
+    return Math.max(1, Math.round(words / 185));
+  }
+  if (book.wordCount) {
+    const totalCh = Math.max(1, book.chapterCount || 1);
+    const remainingRatio = Math.max(0.05, (totalCh - fromChapterIndex) / totalCh);
+    return Math.max(1, Math.round((book.wordCount * remainingRatio) / 185));
+  }
+  return 1;
+}
+
+function formatReadingDuration(mins) {
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `~${h} sa ${m} dk` : `~${h} sa`;
+  }
+  return `~${mins} dk`;
+}
+
+function renderParagraphHtml(text) {
+  if (/^—\s+.+\s+—$/.test(text)) {
+    const clean = text.replace(/^—\s+/, '').replace(/\s+—$/, '');
+    return `<h3 class="reader-section-subhead">${escapeHtml(clean)}</h3>`;
+  }
+  return `<p>${escapeHtml(text)}</p>`;
+}
+
+const contentLoadPromises = new Map();
+
+async function ensureBookContent(book) {
+  if (!book) return book;
+  if (!book.chaptersUrl || (book.chaptersLoaded && book.chapters && book.chapters.length > 0)) {
+    return book;
+  }
+  if (contentLoadPromises.has(book.id)) {
+    return contentLoadPromises.get(book.id);
+  }
+  const promise = (async () => {
+    const res = await fetch(book.chaptersUrl);
+    if (!res.ok) throw new Error('Kitap tam metni yüklenemedi.');
+    const data = await res.json();
+    if (Array.isArray(data.chapters) && data.chapters.length > 0) {
+      book.chapters = data.chapters;
+      book.chapterCount = data.chapters.length;
+      book.chaptersLoaded = true;
+      await saveBook(book);
+    }
+    return book;
+  })().finally(() => {
+    contentLoadPromises.delete(book.id);
+  });
+  contentLoadPromises.set(book.id, promise);
+  return promise;
+}
+
+async function prefetchAllBuiltinBooks() {
+  for (const book of state.books) {
+    if (book.chaptersUrl && !book.chaptersLoaded) {
+      try {
+        await ensureBookContent(book);
+      } catch (_) {}
     }
   }
-  return Math.max(1, Math.round(words / 185));
+  if (state.currentView === 'offline') {
+    renderOfflineView();
+  }
 }
 
 function getBooksPerShelf() {
@@ -382,7 +453,7 @@ function renderContinueReading() {
 
   const pct = candidate.progress?.percent || 0;
   const chIdx = candidate.progress?.chapterIndex || 0;
-  const chTitle = candidate.chapters[chIdx]?.title || 'Bölüm I';
+  const chTitle = candidate.chapters?.[chIdx]?.title || candidate.firstChapterTitle || 'Bölüm I';
   const minsLeft = estimateReadingMinutes(candidate, chIdx);
 
   els.continueSlot.innerHTML = `
@@ -401,7 +472,7 @@ function renderContinueReading() {
           <div class="continue-progress-fill" style="width: ${Math.max(4, pct)}%"></div>
         </div>
         <div class="continue-footer">
-          <span>%${pct} · ~${minsLeft} dk kaldı</span>
+          <span>%${pct} · ${formatReadingDuration(minsLeft)} kaldı</span>
           <span class="continue-cta">Aç →</span>
         </div>
       </div>
@@ -440,7 +511,7 @@ function renderLibrary() {
             <div class="book-list-thumb">${renderCoverHtml(book, 'thumb')}</div>
             <div class="book-list-info">
               <h4>${escapeHtml(book.title)}</h4>
-              <p>${escapeHtml(book.author)} · ${book.chapters.length} bölüm</p>
+              <p>${escapeHtml(book.author)} · ${getChapterCount(book)} bölüm</p>
               <div class="book-list-tags">
                 <span>%${book.progress?.percent || 0} okundu</span>
                 ${book.offlineSaved ? '<span class="tag-offline">● Çevrimdışı Hazır</span>' : ''}
@@ -540,8 +611,8 @@ function openBookDetailSheet(bookId) {
         <p class="detail-author">${escapeHtml(book.author)}</p>
         <div class="detail-chips">
           <span class="detail-chip">${escapeHtml(book.category || 'E-Kitap')}</span>
-          <span class="detail-chip">${book.chapters.length} Bölüm</span>
-          <span class="detail-chip">~${mins} dk</span>
+          <span class="detail-chip">${getChapterCount(book)} Bölüm</span>
+          <span class="detail-chip">${formatReadingDuration(mins)}</span>
         </div>
         <p class="detail-desc">${escapeHtml(book.description || '')}</p>
       </div>
@@ -602,6 +673,16 @@ async function openBook(bookId) {
   const book = state.books.find((b) => b.id === bookId) || await getBook(bookId);
   if (!book) return;
 
+  if (book.chaptersUrl && (!book.chaptersLoaded || !book.chapters || book.chapters.length === 0)) {
+    showToast(`"${book.title}" tam metni hazırlanıyor...`);
+    try {
+      await ensureBookContent(book);
+    } catch (err) {
+      showToast(err.message || 'Kitap tam metni yüklenemedi.');
+      return;
+    }
+  }
+
   state.activeBook = book;
   state.activeChapterIndex = Math.min(
     book.progress?.chapterIndex || 0,
@@ -646,7 +727,7 @@ function renderActiveChapter(restorePosition = false) {
         <span class="reader-chapter-kicker">Bölüm ${state.activeChapterIndex + 1} / ${book.chapters.length}</span>
         ${escapeHtml(chapter.title)}
       </header>
-      ${chapter.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+      ${chapter.paragraphs.map((p) => renderParagraphHtml(p)).join('')}
       <div class="chapter-end-nav">
         ${hasPrev ? `<button type="button" class="chapter-end-btn" id="btn-end-prev">← Önceki Bölüm</button>` : ''}
         ${hasNext ? `<button type="button" class="chapter-end-btn primary" id="btn-end-next">Sonraki Bölüm →</button>` : `<button type="button" class="chapter-end-btn primary" id="btn-end-finish">Kitaplığa Dön</button>`}
@@ -773,7 +854,7 @@ function renderCurrentPage(direction = null) {
         </header>
       `;
     }
-    return `<p>${escapeHtml(blk.text)}</p>`;
+    return renderParagraphHtml(blk.text);
   }).join('');
 
   if (direction) {
@@ -848,7 +929,7 @@ function updateReaderStats() {
   els.readerProgressSlider.value = overallPercent;
   els.readerMicroFill.style.width = `${overallPercent}%`;
   els.readerPercentLabel.textContent = `%${overallPercent}`;
-  els.readerEtaLabel.textContent = `~${minsLeft} dk kaldı`;
+  els.readerEtaLabel.textContent = `${formatReadingDuration(minsLeft)} kaldı`;
 }
 
 function persistProgress(scrollRatio, pageIndex) {
@@ -1099,7 +1180,7 @@ async function renderOfflineView() {
     <div class="offline-book-row">
       <div class="offline-book-meta">
         <strong>${escapeHtml(book.title)}</strong>
-        <span>${escapeHtml(book.author)} · ${book.chapters.length} bölüm</span>
+        <span>${escapeHtml(book.author)} · ${getChapterCount(book)} bölüm</span>
       </div>
       <div class="offline-row-actions">
         <button type="button" class="pill-toggle ${book.offlineSaved ? '' : 'off'}" data-toggle-offline="${escapeHtml(book.id)}">
@@ -1502,6 +1583,9 @@ async function init() {
   applySettingsToUI();
   updateNetworkIndicators();
   renderLibrary();
+
+  // Tüm 7 kitabın tam metnini arka planda IndexedDB çevrimdışı deposuna indir
+  prefetchAllBuiltinBooks();
 }
 
 init();
